@@ -179,6 +179,7 @@
       <p style="font-size: 1.2rem;">スコア: <span id="score"></span> / <span id="total-final"></span></p>
       <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem;">
         <button id="restart-btn" class="control-btn">もう一度挑戦する</button>
+        <button id="review-btn" class="control-btn hide">間違えた問題だけ復習する</button>
         <button id="back-to-menu-btn" class="control-btn">一覧に戻る</button>
       </div>
     </div>
@@ -217,10 +218,12 @@
     const scoreEl = document.getElementById('score');
     const totalFinalEl = document.getElementById('total-final');
     const restartBtn = document.getElementById('restart-btn');
+    const reviewBtn = document.getElementById('review-btn');
     const backToMenuBtn = document.getElementById('back-to-menu-btn');
 
     let currentQuestions = [];
     let currentQuizIndex = 0;
+    let incorrectQuestions = [];
     let score = 0;
 
     // --- 初期化処理 ---
@@ -335,6 +338,7 @@
       
       currentQuizIndex = 0;
       score = 0;
+      incorrectQuestions = [];
       
       menuContent.classList.add('hide');
       finalResultContainer.classList.add('hide');
@@ -391,6 +395,7 @@
       } else {
         resultTitleEl.innerText = '不正解...';
         resultTitleEl.style.color = 'var(--incorrect-color)';
+        incorrectQuestions.push(currentQuestions[currentQuizIndex]);
       }
       
       rationaleTextEl.innerText = rationale;
@@ -450,9 +455,16 @@
       finalResultContainer.classList.add('animated');
       scoreEl.innerText = score;
       totalFinalEl.innerText = currentQuestions.length;
+
+      if (incorrectQuestions.length > 0) {
+        reviewBtn.classList.remove('hide');
+      } else {
+        reviewBtn.classList.add('hide');
+      }
     }
 
     restartBtn.addEventListener('click', () => startQuiz(currentQuestions, headerTitle.innerText));
+    reviewBtn.addEventListener('click', () => startQuiz(incorrectQuestions, `${headerTitle.innerText} (復習)`));
     
     backToMenuBtn.addEventListener('click', () => {
       fetchSheetList();
